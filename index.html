@@ -173,7 +173,7 @@ main{padding-bottom:96px}
 </head>
 <body>
 <main>
-<div class="tabs"><button id="tabT" class="on"><span class="ti">🏠</span>Home</button><button id="tabK"><span class="ti">✅</span>Tasks</button><button id="tabC"><span class="ti">🐄</span>Cow</button><button id="tabS"><span class="ti">🔥</span>Streaks</button><button id="tabR"><span class="ti">📖</span>Read</button></div>
+<div class="tabs"><button id="tabT" class="on"><span class="ti">🏠</span>Home</button><button id="tabP"><span class="ti">📋</span>Plan</button><button id="tabK"><span class="ti">✅</span>Tasks</button><button id="tabC"><span class="ti">🐄</span>Cow</button><button id="tabM"><span class="ti">☰</span>More</button></div>
 <div id="pgT">
   <div class="hero"><div id="hcow">🐮</div><div><div id="hgreet"></div><div id="hsub" class="hint"></div></div></div>
   <div class="nav">
@@ -334,6 +334,16 @@ main{padding-bottom:96px}
 <div class="hint" id="tkSum" style="margin-top:6px"></div><div class="hint">Hold the ⠿ handle and drag a task between columns. Tap a task to edit it.</div></div>
 <div id="kb"></div>
 </div>
+<div id="pgP" hidden>
+<div class="card"><h3>📋 Today</h3><div id="pt"></div></div>
+<div class="card"><h3>🍗 Meals</h3><div id="pm"></div></div>
+<div class="card"><h3>🎯 Shred target</h3><div id="pg"></div></div>
+<div class="card"><h3>🔒 Sprint rules</h3><div id="pr"></div></div>
+</div>
+<div id="pgM" hidden>
+<button id="mgS" class="gcard" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="gh" style="margin:0"><span class="ge">🔥</span><div><b>Streaks &amp; weekly review</b><small>Your streaks, habit history, my why</small></div></div></button>
+<button id="mgR" class="gcard" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="gh" style="margin:0"><span class="ge">📖</span><div><b>Read</b><small>Flashcards and full books</small></div></div></button>
+</div>
 <div id="pgS" hidden>
 <div class="card"><h3>My why</h3><textarea id="whyi" placeholder="Why am I quitting? Who am I becoming? Write it in your own words."></textarea><div class="row"><button id="vscroll" class="mini">📜 View as golden scroll</button></div><div class="hint">Shown on your home page, in the urge screen, and the cow reminds you now and then.</div></div>
 <div class="card"><h3>Daily streak · all 4 checks</h3>
@@ -399,7 +409,7 @@ var CHECKS=[
 ];
 var data={},NNK=["gym","exit","clean","phone"];
 try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){data={}}
-if(data._anchorV!==6){data._anchor="2026-12-01";data._anchorV=6;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+if(data._anchorV!==8){data._anchor="2026-12-14";data._anchorV=8;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 var ap=data._anchor.split("-");START=new Date(+ap[0],+ap[1]-1,+ap[2]);END=new Date(+ap[0]+1,+ap[1]-1,+ap[2]);var MAIN=new Date(START.getTime());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function pad(n){return n<10?"0"+n:""+n}
@@ -1063,16 +1073,43 @@ function drEnd(commit){
   tkRender();
 }
 window.addEventListener("pointerup",function(){drEnd(true)});window.addEventListener("pointercancel",function(){drEnd(false)});
+var WORK=[["Push","💥","Chest, shoulders, triceps + abs"],["Pull","🧲","Back, biceps + forearms"],["Legs","🦵","Quads, hamstrings, calves + abs. Go smooth on the knees"],["Rest","😴","Rest day with abs"],["Chest + Back","🏋️","Chest and back"],["Shoulders + Arms","💪","Shoulders, biceps and triceps"],["Rest","🚶","Rest day, cardio only"]];
+function planRender(){
+  var n=Math.max(0,Math.round((now-START)/864e5)),i=n%7,w=WORK[i],j,d,x,lw=null;
+  var strip='<div style="display:flex;gap:4px;margin-top:10px">';
+  for(j=0;j<7;j++){d=addDays(now<START?START:now,j);x=WORK[(i+j)%7];
+    strip+='<div style="flex:1;text-align:center;padding:6px 0;border-radius:10px;border:1px solid var(--line);background:'+(j===0?"var(--accbg)":"var(--bg)")+'"><div style="font-size:11px;color:var(--mute)">'+d.toLocaleDateString(undefined,{weekday:"short"})+'</div><div style="font-size:18px">'+x[1]+'</div><div style="font-size:10px;line-height:1.1">'+x[0].replace(" + ","+")+'</div></div>'}
+  strip+='</div>';
+  $("pt").innerHTML='<div style="font-size:22px;font-weight:700">'+w[1]+' '+w[0]+'</div><div class="hint">'+w[2]+(now<START?" · starts "+START.toLocaleDateString(undefined,{day:"numeric",month:"long"}):"")+'</div>'
+   +'<div class="rv"><span>Cardio</span><span>30–40 min incline treadmill or seated bike</span></div>'
+   +'<div class="rv"><span>Steps</span><span>8,000–10,000</span></div>'
+   +'<div class="rv"><span>Sleep</span><span>7–8 hours</span></div>'
+   +'<div class="rv"><span>Mind</span><span>Read + write daily, study when you can</span></div>'+strip;
+  $("pm").innerHTML='<div class="hint" style="margin:0 0 4px">Target: about 170 g protein and 2,300 kcal a day. No breakfast, so the day starts at lunch.</div>'
+   +'<div class="rv"><span>Morning</span><span>Boil the day\'s rice</span></div>'
+   +'<div class="rv"><span>Lunch</span><span>½ of last night\'s chicken + 200–250 g cooked rice (or paneer gravy) + 2 eggs</span></div>'
+   +'<div class="rv"><span>Dinner</span><span>½ of 350–400 g raw chicken breast, air-fried + 300–350 g air-fried potatoes + cucumber + 2 eggs</span></div>'
+   +'<div class="rv"><span>Hungry?</span><span>High-protein bread + peanut butter + banana</span></div>'
+   +'<div class="rv"><span>Eggs</span><span>6 a day (2 per meal)</span></div>'
+   +'<div class="rv"><span>Sunday prep</span><span>Onion, tomato, garlic, ginger gravy base with ~200 g blended paneer</span></div>'
+   +'<div class="rv"><span>Each night</span><span>Cook 350–400 g chicken, keep half for tomorrow</span></div>';
+  Object.keys(data).filter(function(q){return/^\d{4}-\d\d-\d\d$/.test(q)&&+(data[q]||{}).wt>0}).sort().forEach(function(q){lw=+data[q].wt});
+  $("pg").innerHTML='<div class="rv"><span>Dec 12 scan</span><span>104.2 kg · 29.2% body fat · 70.0 kg muscle</span></div><div class="rv"><span>Goal</span><span>13–15% body fat in about 4 months (by mid-April 2027)</span></div>'
+   +(lw?'<div class="rv"><span>Latest logged weight</span><span>'+lw+' kg ('+((lw-104.2)>0?"+":"")+(lw-104.2).toFixed(1)+' since the scan)</span></div>':'<div class="hint" style="margin-top:6px">Log your weight on the Home page to see your change from the scan.</div>');
+  $("pr").innerHTML=["🍽️ No eating out","🏋️ Gym every day. Rest days: abs or cardio","📵 No Instagram, less phone time","📖 Read books every day"].map(function(t){return'<div class="rv"><span style="color:var(--ink)">'+t+'</span></div>'}).join("");
+}
 function tab(n){
-  $("pgT").hidden=n!==0;$("pgC").hidden=n!==1;$("pgS").hidden=n!==2;$("pgR").hidden=n!==3;$("pgK").hidden=n!==4;
-  $("tabT").className=n===0?"on":"";$("tabC").className=n===1?"on":"";$("tabS").className=n===2?"on":"";$("tabR").className=n===3?"on":"";$("tabK").className=n===4?"on":"";
+  $("pgT").hidden=n!==0;$("pgC").hidden=n!==1;$("pgS").hidden=n!==2;$("pgR").hidden=n!==3;$("pgK").hidden=n!==4;$("pgP").hidden=n!==5;$("pgM").hidden=n!==6;
+  $("tabT").className=n===0?"on":"";$("tabC").className=n===1?"on":"";$("tabK").className=n===4?"on":"";$("tabP").className=n===5?"on":"";$("tabM").className=(n===2||n===3||n===6)?"on":"";
   if(n===1){cowRender();setTimeout(function(){var st=cowState();say(st.night?pick(GRUMPY):st.asleep?"Zzz… tap me to wake me up 🐮💤":greet())},400)}
   if(n===2)streakRender();
   if(n===3){rRender();renderLib()}
   if(n===4)tkRender();
+  if(n===5)planRender();
   window.scrollTo(0,0);
 }
-$("tabT").onclick=function(){tab(0)};$("tabC").onclick=function(){tab(1)};$("tabS").onclick=function(){tab(2)};$("tabR").onclick=function(){tab(3)};$("tabK").onclick=function(){tab(4)};
+$("tabT").onclick=function(){tab(0)};$("tabC").onclick=function(){tab(1)};$("tabK").onclick=function(){tab(4)};$("tabP").onclick=function(){tab(5)};$("tabM").onclick=function(){tab(6)};
+$("mgS").onclick=function(){tab(2)};$("mgR").onclick=function(){tab(3)};
 var WX="part",wtxt="manual · tap to change",MODES=["sun","part","cloud","rain","storm","snow","fog"],
 LBL={sun:"Sunny",part:"Partly cloudy",cloud:"Cloudy",rain:"Rain",storm:"Thunderstorm",snow:"Snow",fog:"Fog"},
 EM={sun:"☀️",part:"🌤",cloud:"☁️",rain:"🌧",storm:"⛈",snow:"❄️",fog:"🌫"},
