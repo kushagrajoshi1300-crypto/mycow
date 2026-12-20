@@ -370,7 +370,8 @@ label{color:var(--mute);font-size:12.5px;font-weight:600}
 <div class="card"><div id="fsum"></div></div>
 <div id="fmeals"></div>
 <div class="row" style="margin-bottom:12px"><button id="fcopy" class="mini">Copy yesterday's food</button></div>
-<div class="card"><h3>Daily targets</h3><div class="grid"><div><label>Calories<input type="number" inputmode="numeric" data-g="cal" placeholder="2300"></label></div><div><label>Protein (g)<input type="number" inputmode="numeric" data-g="p" placeholder="170"></label></div></div></div>
+<button id="fdone" class="mini" style="width:100%;margin-bottom:12px;background:var(--acc);color:var(--card);font-weight:700;border-color:var(--acc)">Complete diary</button><div id="fproj"></div>
+<div class="card"><h3>Daily targets</h3><div class="grid"><div><label>Calories<input type="number" inputmode="numeric" data-g="cal" placeholder="2300"></label></div><div><label>Protein (g)<input type="number" inputmode="numeric" data-g="p" placeholder="170"></label></div><div><label>Maintenance kcal (optional)<input type="number" inputmode="numeric" data-g="maint" placeholder="auto"></label></div></div></div>
 <div class="card"><h3>Calories vs target</h3><div class="row" id="krng"><button data-r="7" class="mini">7 days</button><button data-r="14" class="mini sel">14 days</button><button data-r="30" class="mini">30 days</button></div><svg id="kch" viewBox="0 0 340 160" style="width:100%;height:auto;margin-top:8px"></svg><div class="hint" id="ksum"></div></div>
 <div class="hint" style="margin-bottom:12px">Food data: USDA FoodData Central (public domain), packaged as the TempoLife food database (CC BY 4.0). Indian staples are approximate. Check labels on packaged foods.</div></div>
 <div id="fs2" hidden>
@@ -1088,7 +1089,44 @@ function foodRender(){
       rows+='<div class="rv" data-fe="'+i+'" style="align-items:center;cursor:pointer"><span style="color:var(--ink);min-width:0">'+esc(e.n)+'<br><small style="color:var(--mute)">'+(e.q?"Quick add":e.g+" g")+' · P '+e.p+' · C '+e.c+' · F '+e.f+'</small></span><span style="white-space:nowrap">'+Math.round(e.k)+' <button data-fd="'+i+'" aria-label="Delete" style="border:0;background:none;color:var(--bad);font-size:16px;padding:6px">✕</button></span></div>'});
     h+='<div class="card"><div class="kh"><span>'+nm+'</span><span>'+Math.round(mk)+' kcal</span></div>'+rows+'<button class="mini" data-fm="'+m+'" style="width:100%;margin-top:6px;color:var(--acc);font-weight:700">＋ Add food</button></div>'});
   $("fmeals").innerHTML=h;
+   projRender();
 }
+function projHtml(){
+  var r=rec(key(cur)),g=data._goals||{},kc=0,w=+r.wt,i,d,v,src,m0,h="";
+  (r.food||[]).forEach(function(x){kc+=x.k});
+  if(!(w>0)){for(i=1;i<90;i++){v=+(data[key(addDays(cur,-i))]||{}).wt;if(v>0){w=v;break}}}
+  var wi='<label style="margin-top:8px">Today\'s weight (kg)<input id="fpw" type="number" inputmode="decimal" step="0.1" value="'+(+r.wt>0?r.wt:"")+'" placeholder="'+(w>0?w:"e.g. 75.0")+'"></label>';
+  h='<div class="card"><h3>Diary complete ✓</h3>';
+  if(!(w>0))return h+'<div class="hint">Enter your weight to see your forecast.</div>'+wi+'</div>';
+  if(!(kc>0))return h+'<div class="hint">No food logged for this day yet, so there is nothing to forecast from.</div>'+wi+'</div>';
+  var pts=[],ks=[],t0=null;
+  for(i=0;i<28;i++){d=addDays(cur,-i);var q=data[key(d)]||{},wv=+q.wt,kv=0;(q.food||[]).forEach(function(x){kv+=x.k});
+    if(wv>0)pts.push([-i,wv]);if(kv>0)ks.push(kv)}
+  var ad=0;
+  if(pts.length>=4&&ks.length>=7&&pts[0][0]-pts[pts.length-1][0]>=10){
+    var n=pts.length,sx=0,sy=0,sxy=0,sxx=0;pts.forEach(function(p){sx+=p[0];sy+=p[1];sxy+=p[0]*p[1];sxx+=p[0]*p[0]});
+    var sl=(n*sxy-sx*sy)/(n*sxx-sx*sx),av=ks.reduce(function(a,b){return a+b},0)/ks.length;ad=av-sl*7700;
+    if(ad<1200||ad>4500)ad=0}
+  if(+g.maint>0){src="your setting";m0=+g.maint}
+  else if(ad){src="learned from your history";m0=ad}
+  else{src="estimate (33 kcal per kg)";m0=null}
+  var mAt=function(x){return m0?m0+22*(x-w):x*33},m1=mAt(w),bal=kc-m1,wk=bal*7/7700,wt=w,out={},k;
+  for(k=1;k<=10;k++){wt+=(kc-mAt(wt))*7/7700;out[k]=wt}
+  h+='<div class="rv"><span>Intake today</span><span>'+Math.round(kc)+' kcal</span></div>'
+   +'<div class="rv"><span>Maintenance</span><span>~'+Math.round(m1)+' kcal</span></div>'
+   +'<div class="hint" style="margin:0 0 6px">Maintenance: '+src+'.</div>'
+   +'<div class="rv"><span>Daily balance</span><span>'+(bal>0?"+":"")+Math.round(bal)+' kcal</span></div>'
+   +'<div class="rv"><span>Pace</span><span>'+(wk>0?"+":"")+r1(wk)+' kg / week</span></div>'
+   +'<div class="rv" style="font-weight:700"><span>Starting weight</span><span>'+r1(w)+' kg</span></div>';
+  [1,2,3,4,5,6,8,10].forEach(function(k){var dt=addDays(cur,7*k).toLocaleDateString(undefined,{day:"numeric",month:"short"}),df=out[k]-w;
+    h+='<div class="rv"><span>'+k+' week'+(k>1?"s":"")+' · '+dt+'</span><span><b style="color:var(--ink)">'+r1(out[k])+' kg</b> ('+(df>0?"+":"")+r1(df)+')</span></div>'});
+  h+='<div class="hint" style="margin-top:8px">If every day looks like today. '+(kc<1200?'Very low intake: forecasts get unreliable and this is hard to sustain. ':'')+'Real weight moves with water and salt, so judge by weekly averages. The more weight and food days you log, the better the maintenance estimate.</div>'+wi+'</div>';
+  return h}
+function projRender(){var el=$("fproj"),b=$("fdone");if(!el)return;var r=data[key(cur)]||{};
+  b.textContent=r.diary?"Update forecast":"Complete diary";
+  el.innerHTML=r.diary?projHtml():""}
+$("fdone").onclick=function(){rec(key(cur)).diary=1;save();projRender();$("fproj").scrollIntoView({behavior:"smooth",block:"start"})};
+$("fproj").addEventListener("change",function(e){if(e.target.id!=="fpw")return;rec(key(cur)).wt=e.target.value;save();try{wchart()}catch(x){}projRender()});
 function fPanel(p){["fS","fD","fC","fQ"].forEach(function(id){$(id).hidden=id!==p})}
 function fOpen(m){fm=m;fedit=-1;$("fam").textContent="Add to "+MEALS[m];$("fadd").hidden=false;document.body.style.overflow="hidden";fPanel("fS");$("fq").value="";fList();setTimeout(function(){$("fq").focus()},60)}
 function fClose(){$("fadd").hidden=true;document.body.style.overflow=""}
