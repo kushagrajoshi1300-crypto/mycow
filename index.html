@@ -1047,9 +1047,11 @@ function planRender(){
   $("pt").innerHTML='<div style="font-size:22px;font-weight:700">'+w[1]+' '+w[0]+'</div><div class="hint">'+w[2]+(now<START?" · starts "+START.toLocaleDateString(undefined,{day:"numeric",month:"long"}):"")+'</div>'
    +(isL?'<button class="mini" id="lifb" style="width:100%;margin-top:10px;font-weight:600;'+(tr.lift?'background:var(--accbg);border-color:var(--acc)':'')+'">'+(tr.lift?'✓ '+w[0]+' done (tap to undo)':'Mark '+w[0]+' as done')+'</button><div class="hint">Skip the lift? Leave it unmarked and this workout rolls to tomorrow.</div>':'')
    +'<div class="rv"><span>Cardio</span><span>30–40 min incline treadmill or seated bike</span></div>'
+   +(now>=START?'<button class="mini" id="carb" style="width:100%;margin:8px 0;font-weight:600;'+(tr.cardio?'background:var(--accbg);border-color:var(--acc)':'')+'">'+(tr.cardio?'✓ Cardio done (tap to undo)':'Mark cardio as done')+'</button>':'')
    +'<div class="rv"><span>Steps</span><span>8,000–10,000</span></div>'
    +'<div class="rv"><span>Sleep</span><span>7–8 hours</span></div>'
    +'<div class="rv"><span>Mind</span><span>Read + write daily, study when you can</span></div>'+strip;
+  var cb=$("carb");if(cb)cb.onclick=function(){var k=key(now);data[k]=data[k]||{};if(data[k].cardio){delete data[k].cardio}else{data[k].cardio=1;data[k].gym=1}save();planRender();try{render()}catch(e){}};
   var lb=$("lifb");if(lb)lb.onclick=function(){var k=key(now);data[k]=data[k]||{};if(data[k].lift){delete data[k].lift}else{data[k].lift=1;data[k].gym=1}save();planRender();try{render()}catch(e){}};
   $("pm").innerHTML='<div class="hint" style="margin:0 0 4px">Target: about 170 g protein and 2,300 kcal a day. No breakfast, so the day starts at lunch.</div>'
    +'<div class="rv"><span>Morning</span><span>Boil the day\'s rice</span></div>'
@@ -1062,7 +1064,7 @@ function planRender(){
   Object.keys(data).filter(function(q){return/^\d{4}-\d\d-\d\d$/.test(q)&&+(data[q]||{}).wt>0}).sort().forEach(function(q){lw=+data[q].wt});
   $("pg").innerHTML='<div class="rv"><span>Dec 12 scan</span><span>104.2 kg · 29.2% body fat · 70.0 kg muscle</span></div><div class="rv"><span>Goal</span><span>13–15% body fat in about 4 months (by mid-April 2027)</span></div>'
    +(lw?'<div class="rv"><span>Latest logged weight</span><span>'+lw+' kg ('+((lw-104.2)>0?"+":"")+(lw-104.2).toFixed(1)+' since the scan)</span></div>':'<div class="hint" style="margin-top:6px">Log your weight on the Home page to see your change from the scan.</div>');
-  $("pr").innerHTML=["No eating out","Gym every day. Rest days: abs or cardio","No Instagram, less phone time","Read books every day"].map(function(t){return'<div class="rv"><span style="color:var(--ink)">'+t+'</span></div>'}).join("");
+  $("pr").innerHTML=["No eating out","No online food ordering","Gym every day. Rest days: abs or cardio","No Instagram, less phone time","Read books every day"].map(function(t){return'<div class="rv"><span style="color:var(--ink)">'+t+'</span></div>'}).join("");
 }
 var MEALS=["Breakfast","Lunch","Dinner","Snacks"],fm=0,fsel=null,fedit=-1,fres=[],FDL=FD.map(function(x){return x[0].toLowerCase()});
 function r1(x){return Math.round(x*10)/10}
