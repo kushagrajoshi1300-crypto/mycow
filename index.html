@@ -440,17 +440,18 @@ label{color:var(--mute);font-size:12.5px;font-weight:600}
 <div class="sub" id="fhd" style="margin-top:12px"></div><div id="fres"></div></div>
 <div id="fD" hidden><button id="fdback" class="mini" style="width:auto;padding:6px 12px;flex:none">‹ Back</button>
 <div id="fdn" style="font-size:19px;font-weight:700;margin:10px 0 2px"></div><div class="hint" id="fdb"></div>
-<label style="margin-top:10px">Amount (grams)<input id="fdg" type="number" inputmode="decimal" style="font-size:20px"></label>
+<div class="grid" style="margin-top:10px"><div><label>Amount (grams)<input id="fdg" type="number" inputmode="decimal" style="font-size:20px"></label></div><div><label>Servings<input id="fds" type="number" inputmode="decimal" step="0.25" style="font-size:20px"></label></div></div><div class="hint" id="fdsh"></div>
 <div id="fdc" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
 <div class="card" id="fdp" style="margin:10px 0"></div>
 <div class="row"><button id="fdx" class="mini" style="color:var(--bad)">Delete</button><button id="fda" class="mini" style="background:var(--acc);color:var(--card);font-weight:700;border-color:var(--acc)">Add</button></div></div>
 <div id="fC" hidden><button id="fcback" class="mini" style="width:auto;padding:6px 12px;flex:none">‹ Back</button>
 <div style="font-size:19px;font-weight:700;margin:10px 0 2px">Create food</div><div class="hint">Brand milk, a restaurant dish, anything. Enter what the label says for one serving. It is saved so you can pick it next time.</div>
 <label style="margin-top:10px">Name<input id="fcn" type="text" placeholder="e.g. Amul Gold milk, Chicken biryani (restaurant)"></label>
-<label style="margin-top:10px">Serving size (g or ml)<input id="fcz" type="number" inputmode="decimal" value="100"></label>
-<div class="hint" style="margin-top:12px">Nutrition for one serving</div>
+<label style="margin-top:10px">The numbers below are for (g or ml)<input id="fcz" type="number" inputmode="decimal" value="100"></label>
+<div class="hint">Use 100 if the label says per 100 g. Later you can log any amount: 1 g, 300 g, 350 g, or a number of servings.</div>
+<div class="hint" style="margin-top:12px">Nutrition for that amount</div>
 <div class="grid" style="margin-top:6px"><div><label>Calories (kcal)<input id="fck" type="number" inputmode="decimal"></label></div><div><label>Protein (g)<input id="fcp" type="number" inputmode="decimal"></label></div><div><label>Carbs (g)<input id="fcc" type="number" inputmode="decimal"></label></div><div><label>Fat (g)<input id="fcf" type="number" inputmode="decimal"></label></div></div>
-<div class="row"><button id="fcs" class="mini" style="background:var(--acc);color:#fff;font-weight:700;border-color:var(--acc)">Save and use</button></div></div>
+<div id="fcerr" class="hint" style="color:var(--bad);margin-top:8px"></div><div class="row"><button id="fcs0" class="mini" style="font-weight:700">Save only</button><button id="fcs" class="mini" style="background:var(--acc);color:#fff;font-weight:700;border-color:var(--acc)">Save and use</button></div></div>
 <div id="fQ" hidden><button id="fqback" class="mini" style="width:auto;padding:6px 12px;flex:none">‹ Back</button>
 <div style="font-size:19px;font-weight:700;margin:10px 0 2px">Quick add</div><div class="hint">Just type the totals for what you ate.</div>
 <label style="margin-top:8px">Name (optional)<input id="fqn" type="text"></label>
@@ -1144,10 +1145,10 @@ function fList(){
   fres=items;
   $("fres").innerHTML=items.map(function(f,i){return'<div class="fr" data-fi="'+i+'"><span style="min-width:0">'+esc(f.n)+'<br><small>'+Math.round(f.b[0])+' kcal · P '+f.b[1]+' · C '+f.b[2]+' · F '+f.b[3]+' per 100 g'+(f.cust?' · yours':'')+'</small></span><span style="display:flex;align-items:center;gap:6px">'+(f.cust?'<button data-cd="'+i+'" aria-label="Delete food" style="border:0;background:none;color:var(--bad);font-size:16px;padding:6px">✕</button>':'')+'<span style="color:var(--acc);font-size:22px">＋</span></span></div>'}).join("")||'<div class="hint" style="padding:10px 0">No match. Try another word, or create your own food.</div>';
 }
-function fPrev(){var g=+$("fdg").value||0,s=g/100,b=fsel.b;$("fdp").innerHTML='<b style="font-size:26px">'+Math.round(b[0]*s)+'</b> kcal · P '+r1(b[1]*s)+' · C '+r1(b[2]*s)+' · F '+r1(b[3]*s)}
+function fPrev(skipS){var g=+$("fdg").value||0,s=g/100,b=fsel.b,B=fsel.u||100;if(!skipS)$("fds").value=g>0?Math.round(g/B*100)/100:"";$("fdsh").textContent="1 serving = "+B+" g"+(fsel.u?"":" (default)");$("fdp").innerHTML='<b style="font-size:26px">'+Math.round(b[0]*s)+'</b> kcal · P '+r1(b[1]*s)+' · C '+r1(b[2]*s)+' · F '+r1(b[3]*s)}
 function fPick(f,g){fsel=f;fPanel("fD");$("fdn").textContent=f.n;$("fdb").textContent="Per 100 g: "+Math.round(f.b[0])+" kcal · P "+f.b[1]+" · C "+f.b[2]+" · F "+f.b[3];
   $("fdg").value=g||f.u||100;
-  $("fdc").innerHTML=[50,100,150,200,250].map(function(x){return'<button class="mini" data-gc="'+x+'" style="flex:none;padding:8px 12px">'+x+' g</button>'}).join("")+(f.u?'<button class="mini" data-gc="'+f.u+'" style="flex:none;padding:8px 12px">1 piece · '+f.u+' g</button>':"");
+  $("fdc").innerHTML=[1,50,100,150,200,250,300,350,400].map(function(x){return'<button class="mini" data-gc="'+x+'" style="flex:none;padding:8px 12px">'+x+' g</button>'}).join("")+(f.u?'<button class="mini" data-gc="'+f.u+'" style="flex:none;padding:8px 12px">1 serving · '+f.u+' g</button>':"");
   $("fda").textContent=fedit>=0?"Save":"Add to "+MEALS[fm];$("fdx").hidden=fedit<0;fPrev()}
 function fEdit(i){var e=fEnt()[i];if(!e)return;fedit=i;fm=e.m||0;$("fam").textContent="Edit entry";$("fadd").hidden=false;document.body.style.overflow="hidden";
   if(e.q){fPanel("fQ");$("fqn").value=e.n;$("fqk").value=e.k;$("fqp").value=e.p;$("fqc").value=e.c;$("fqf").value=e.f;$("fqa").textContent="Save"}
@@ -1165,18 +1166,27 @@ $("fres").addEventListener("click",function(e){
   var d=e.target.closest("[data-cd]");if(d){var f=fres[+d.dataset.cd];if(f&&f.ref&&confirm("Delete this saved food?")){data._cf=(data._cf||[]).filter(function(x){return x!==f.ref});save();fList()}return}
   var r=e.target.closest("[data-fi]");if(r)fPick(fres[+r.dataset.fi])});
 $("fdg").addEventListener("input",function(){if(fsel)fPrev()});
+$("fds").addEventListener("input",function(){if(!fsel)return;var v=+$("fds").value||0;$("fdg").value=v>0?Math.round(v*(fsel.u||100)*10)/10:"";fPrev(true)});
 $("fdc").addEventListener("click",function(e){var b=e.target.closest("[data-gc]");if(!b)return;$("fdg").value=b.dataset.gc;fPrev()});
 $("fda").onclick=function(){var g=+$("fdg").value;if(!(g>0)||!fsel)return;var en=fEnt();
   if(fedit>=0){en[fedit]=mkEntry(fsel,g,en[fedit].m||0,false);fedit=-1;fApply();fClose();return}
   en.push(mkEntry(fsel,g,fm,false));fApply();fAdded(fsel.n)};
 $("fdx").onclick=function(){if(fedit>=0){fEnt().splice(fedit,1);fedit=-1;fApply();fClose()}};
 $("fdback").onclick=function(){if(fedit>=0){fedit=-1;fClose()}else fPanel("fS")};
-$("fcu").onclick=function(){["fcn","fck","fcp","fcc","fcf"].forEach(function(i){$(i).value=""});$("fcz").value=100;fPanel("fC")};
+$("fcu").onclick=function(){["fcn","fck","fcp","fcc","fcf"].forEach(function(i){$(i).value=""});$("fcz").value=100;$("fcerr").textContent="";fPanel("fC")};
 $("fqu").onclick=function(){["fqn","fqk","fqp","fqc","fqf"].forEach(function(i){$(i).value=""});$("fqa").textContent="Add";fedit=-1;fPanel("fQ")};
 $("fcback").onclick=function(){fPanel("fS")};
 $("fqback").onclick=function(){if(fedit>=0){fedit=-1;fClose()}else fPanel("fS")};
-$("fcs").onclick=function(){var n=$("fcn").value.trim(),sz=+$("fcz").value||100,k=+$("fck").value||0,p=+$("fcp").value||0,c=+$("fcc").value||0,f=+$("fcf").value||0;if(!n||!(k||p||c||f))return;if(!k)k=Math.round(p*4+c*4+f*9);
-  var m=100/sz,it=[n,Math.round(k*m),r1(p*m),r1(c*m),r1(f*m),sz,2];(data._cf=data._cf||[]).push(it);save();fPick(foodObj(it),sz)};
+function fcSave(use){var er=$("fcerr");er.textContent="";try{
+  var n=$("fcn").value.trim(),sz=+$("fcz").value||100,k=+$("fck").value||0,p=+$("fcp").value||0,c=+$("fcc").value||0,f=+$("fcf").value||0;
+  if(!n){er.textContent="Enter a name for the food.";return}
+  if(!(k||p||c||f)){er.textContent="Enter calories or at least one macro.";return}
+  if(!k)k=Math.round(p*4+c*4+f*9);
+  var m=100/sz,it=[n,Math.round(k*m),r1(p*m),r1(c*m),r1(f*m),sz,2];
+  if(!Array.isArray(data._cf))data._cf=[];data._cf.push(it);save();
+  if(use)fPick(foodObj(it),sz);else{fPanel("fS");$("fq").value="";fList();$("fam").textContent="✓ Saved "+n.slice(0,30)}
+ }catch(x){er.textContent="Could not save: "+x.message}}
+$("fcs").onclick=function(){fcSave(true)};$("fcs0").onclick=function(){fcSave(false)};
 $("fqa").onclick=function(){var p=+$("fqp").value||0,c=+$("fqc").value||0,f=+$("fqf").value||0,k=+$("fqk").value||0;if(!(k||p||c||f))return;if(!k)k=Math.round(p*4+c*4+f*9);
   var food={n:$("fqn").value.trim()||"Quick add",b:[k,p,c,f]},en=fEnt();
   if(fedit>=0){en[fedit]=mkEntry(food,100,en[fedit].m||0,true);fedit=-1;fApply();fClose();return}
